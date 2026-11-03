@@ -36,7 +36,6 @@ while IFS=$'\t' read -r status p1 p2; do
     A) added+=("$p1") ;;
     M) modified+=("$p1") ;;
     T) modified+=("$p1 (type change)") ;;
-    U) modified+=("$p1 (unmerged)") ;;
     D) deleted+=("$p1") ;;
     R*) renamed+=("$p2 (renamed from $p1)") ;;
     C*) renamed+=("$p2 (copied from $p1)") ;;

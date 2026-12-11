@@ -59,6 +59,11 @@ Repeat until every checkbox in `pr-review/files.md` is ticked:
    - **Context:** what the file does and its role in the codebase.
    - **Diff summary:** what changed between base and head
      (`git diff -M <base>...<head> -- <file>`), grouped by theme.
+   - **Diff:** the raw diff for the file
+     (`git diff -M <base>...<head> -- <file>`), printed in a fenced diff
+     code block so the user can see the concrete changes. If the diff
+     exceeds ~1000 lines, print the first 1000 lines and say the rest was
+     omitted.
    - **Issues found:** bugs, security, error-handling gaps, notable design
      concerns — each with a severity (critical / major / minor) and a line or
      hunk reference.

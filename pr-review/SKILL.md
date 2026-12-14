@@ -54,30 +54,58 @@ groups** and ordering them to optimise a human's understanding of the PR:
    - Put the highest-risk or largest group after enough context exists to
      understand it.
 
-   Format — numbered groups, each with a theme line and one line per file:
+   Format — numbered groups, each with a theme line and one numbered line
+   per file:
 
    ```markdown
    # PR review order: <head> → <base>
 
    Total: <n> files in <m> groups
 
-   ## 1. Auth token schema (3 files)
+   ## <i>. <theme> (<count> files)
 
-   1. [ ] `schema/token.sql` — 1–2 lines: what changed and its role in the PR
-   2. [ ] `lib/token.rs` — what changed (candidate skip: generated)
-
-   ## 2. Session refresh handling (2 files)
+   1. [ ] `<path>` — <1–2 lines: what changed and its role in the PR>
    ...
    ```
 
-   Every file from the script's list must appear exactly once, in exactly one
-   group. Mark obvious skip candidates (generated code, lockfiles, pure
-   renames) with `(candidate skip: <reason>)` so the user can dismiss them
-   quickly.
+   Optional marker: append `(candidate skip: <reason>)` to a file's line for
+   generated code, lockfiles, or pure renames, so the user can dismiss them
+   quickly. Every file from the script's list must appear exactly once, in
+   exactly one group.
 
-If `pr-review/issues.md` does not exist, create it from
-`references/issues-template.md` (relative to this skill's directory), filling
-in the branch names.
+If `pr-review/issues.md` does not exist, create it with the header below,
+filling in the branch names:
+
+```markdown
+# PR Issues — <head> → <base>
+
+## Status
+
+In progress
+
+## Issues
+```
+
+Each logged issue is a section: a short-title header, then fixed fields in
+this order:
+
+```markdown
+### <short title>
+
+- **Severity:** critical | major | minor
+- **Files:** <sublist — one entry per affected file: `path:line-or-hunk` — with a note on that side if needed>
+- **Description:** <the issue, prose; a sublist if it has distinct sub-points>
+```
+
+Severity grades:
+
+- **critical** — breaks correctness, security, or data (bugs, injection, data
+  loss); must be fixed before merge
+- **major** — wrong or unsafe behaviour in realistic scenarios, or a design
+  concern with real consequences; should be fixed or explicitly accepted
+  before merge
+- **minor** — style, clarity, or edge cases with limited impact; fix when
+  convenient, fine to defer
 
 If either file already exists, ask the user for one of the following options:
 
@@ -118,8 +146,9 @@ Repeat until every checkbox in `pr-review/files.md` is ticked:
    found and any they raise themselves. Not every issue you find will be
    worth logging; the user decides.
 4. Log exactly those issues under "Issues" in `pr-review/issues.md`: one
-   bullet per issue, tagged with the file path(s) — all applicable paths for
-   a cross-file issue. The review never fixes code.
+   section per issue, following the schema from step 2 — a cross-file issue
+   lists all its files as sub-entries under **Files**. The review never fixes
+   code.
 5. **Hard gate:** wait until the user _explicitly_ says they are happy with
    this group's review. Silence, or an "ok" answering step 3, is not approval.
 6. Only then tick every file in the group and go back to step 1.
@@ -129,8 +158,8 @@ Repeat until every checkbox in `pr-review/files.md` is ticked:
 When every file is ticked:
 
 - Set `## Status` in `pr-review/issues.md` to `Complete`.
-- Summarise the PR: files reviewed (and skipped), issue counts by severity, and
-  anything flagged but not addressed.
+- Summarise the PR: files reviewed (and skipped), issue counts by severity
+  (tally the `**Severity:**` fields), and anything flagged but not addressed.
 - Offer to draft PR comments or a summary from the log. Do not post, commit, or
   modify anything unless asked.
 

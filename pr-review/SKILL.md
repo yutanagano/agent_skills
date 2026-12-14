@@ -6,56 +6,51 @@ disable-model-invocation: true
 
 # PR review
 
-Interactive, group-by-group pull request review. You maintain two files in
-the repository root — `pr-review/files.md` (ordered, grouped checklist) and
+Group-by-group pull request review. You maintain two files in the repository
+root: `pr-review/files.md` (ordered, grouped checklist) and
 `pr-review/issues.md` (log). You choose the groups and review order to
 optimise the user's understanding of the PR; the user confirms or overrides
-your choice as you go.
+as you go.
 
 ## Step 0 — Locate the repository
 
-Find the repo root (`git rev-parse --show-toplevel`) and run all subsequent
-commands from there.
+Run `git rev-parse --show-toplevel` and work from the repo root.
 
 ## Step 1 — Confirm the refs
 
-Confirm with the user: `base` (the branch the PR merges into) and `head` (the
-branch it merges from). If the user already named them, confirm those instead
-of asking. Do not guess.
+Confirm `base` (the PR merges into) and `head` (it merges from) with the
+user; if they already named them, confirm those. Do not guess.
 
 ## Step 2 — Build the grouped review plan
 
 If `pr-review/files.md` does not exist:
 
-1. Run (script path is relative to this skill's directory):
+1. Run (relative to this skill's directory):
 
    ```console
    bash scripts/diff-filelist.sh <base> <head> pr-review/files.md
    ```
 
-   It writes a flat `- [ ]` checklist of every changed file (sorted by path),
-   using a three-dot diff (`base...head`) — the same view GitHub shows. The
-   diff compares refs, so it works whatever branch is checked out.
+   It writes a flat, path-sorted `- [ ]` checklist from a three-dot diff
+   (`base...head`, the GitHub view); comparing refs works whatever branch is
+   checked out.
 
 2. Before asking the user anything, read the diff of **every** changed file
-   (`git diff -M <base>...<head> -- <file>`; where a file is small, skim its
-   head-side content with `git show <head>:<path>` so you understand its role).
+   (`git diff -M <base>...<head> -- <file>`; skim small files' head-side
+   content with `git show <head>:<path>` to understand their role).
 
 3. Rewrite `pr-review/files.md`, clustering the flat list into **theme
-groups** and ordering them to optimise a human's understanding of the PR:
-   - Group files whose diffs are semantically related (a schema change with
-     its migration and callers; a feature with its tests) so they can be
-     reviewed together. Files that genuinely stand alone become single-file
-     groups.
-   - Order the groups: foundational definitions first (types, schemas,
-     interfaces, config keys, migrations), then core implementation, then
-     callers/consumers, then tests, then docs, generated code, lockfiles,
-     and other noise last.
+   groups** ordered for a human's understanding of the PR:
+   - Group semantically related files (a schema change with its migration and
+     callers; a feature with its tests); genuinely standalone files become
+     single-file groups.
+   - Order: foundational definitions first (types, schemas, interfaces,
+     config keys, migrations), then core implementation, then callers, then
+     tests, then docs, generated code, lockfiles, and other noise last.
    - Put the highest-risk or largest group after enough context exists to
      understand it.
 
-   Format — numbered groups, each with a theme line and one numbered line
-   per file:
+   Format:
 
    ```markdown
    # PR review order: <head> → <base>
@@ -68,13 +63,10 @@ groups** and ordering them to optimise a human's understanding of the PR:
    ...
    ```
 
-   Optional marker: append `(candidate skip: <reason>)` to a file's line for
-   generated code, lockfiles, or pure renames, so the user can dismiss them
-   quickly. Every file from the script's list must appear exactly once, in
-   exactly one group.
+   Append `(candidate skip: <reason>)` to lines for generated code, lockfiles,
+   or pure renames. Every file must appear exactly once, in exactly one group.
 
-If `pr-review/issues.md` does not exist, create it with the header below,
-filling in the branch names:
+If `pr-review/issues.md` does not exist, create it with:
 
 ```markdown
 # PR Issues — <head> → <base>
@@ -86,8 +78,7 @@ In progress
 ## Issues
 ```
 
-Each logged issue is a section: a short-title header, then fixed fields in
-this order:
+Each logged issue is a section:
 
 ```markdown
 ### <short title>
@@ -107,50 +98,40 @@ Severity grades:
 - **minor** — style, clarity, or edge cases with limited impact; fix when
   convenient, fine to defer
 
-If either file already exists, ask the user for one of the following options:
-
-1. Overwrite it
-2. Keep the current one (for `files.md`: regenerate the grouping and order
-   but carry over ticked items and their `(skipped by user)` notes)
-3. Cancel the review
+If either file already exists, ask the user: overwrite it; keep it (for
+`files.md`: regroup and reorder, but carry over ticked items and their
+`(skipped by user)` notes); or cancel the review.
 
 ## Step 3 — Review loop
 
 Repeat until every checkbox in `pr-review/files.md` is ticked:
 
-1. **Propose the next unticked group and wait.** The user confirms,
-   overrides (naming different files), or reorders groups or files.
-   - File not on the list: say so, and ask whether to add it (and to which
-     group) or pick another.
-   - Skip requested (e.g. generated code): tick that file with a
-     `(skipped by user)` note, without affecting its group-mates. Offer the
-     `(candidate skip)` items in bulk if the user wants.
-   - A group whose files are all ticked (e.g. skipped or carried over) is
-     complete — move to the next group.
-2. For the proposed group, provide **one subsection per file**:
-   - **Context:** what the file does and its role in the PR (build on the
-     one-liner from `files.md` and on groups reviewed earlier).
-   - **Diff summary:** what changed between base and head
-     (`git diff -M <base>...<head> -- <file>`), grouped by theme.
-   - **Diff:** the raw diff for the file
-     (`git diff -M <base>...<head> -- <file>`), printed in a fenced diff
-     code block so the user can see the concrete changes. The ~1000-line cap
-     applies per file; if exceeded, print the first 1000 lines and say the
-     rest was omitted.
-   Then provide **issues found for the group as a whole**:
-   - bugs, security, error-handling gaps, notable design concerns — including
-     cross-file issues between the group's files, each with a severity
-     (critical / major / minor) and file path(s) plus a line or hunk
-     reference.
-3. Ask the user which issues they would like to log — among the issues you
-   found and any they raise themselves. Not every issue you find will be
-   worth logging; the user decides.
-4. Log exactly those issues under "Issues" in `pr-review/issues.md`: one
-   section per issue, following the schema from step 2 — a cross-file issue
-   lists all its files as sub-entries under **Files**. The review never fixes
-   code.
-5. **Hard gate:** wait until the user _explicitly_ says they are happy with
-   this group's review. Silence, or an "ok" answering step 3, is not approval.
+1. Propose the next unticked group and wait; the user confirms, overrides
+   (naming different files), or reorders.
+   - File not on the list: say so; ask whether to add it (and to which group)
+     or pick another.
+   - Requested skip: tick that file with a `(skipped by user)` note, without
+     affecting its group-mates. Offer `(candidate skip)` items in bulk if the
+     user wants.
+   - A group with all files ticked is complete — move on.
+2. For the group, run `git diff -M <base>...<head> -- <file>` per file and
+   give **one subsection per file**:
+   - **Context:** the file's role in the PR, building on its `files.md`
+     one-liner and earlier groups.
+   - **Diff summary:** what changed, grouped by theme.
+   - **Diff:** the raw diff in a fenced diff code block. Cap ~1000 lines per
+     file; if exceeded, print the first 1000 and say the rest was omitted.
+
+   Then list **issues found for the group as a whole** — bugs, security,
+   error-handling gaps, notable design concerns, including cross-file issues
+   between the group's files — each with a severity and file path(s) plus a
+   line or hunk reference.
+3. Ask which issues to log — the user decides, and may raise their own.
+4. Log exactly those issues under "Issues" in `pr-review/issues.md` per the
+   step 2 schema; a cross-file issue lists all its files as sub-entries under
+   **Files**.
+5. **Hard gate:** wait until the user _explicitly_ approves this group's
+   review. Silence, or an "ok" answering step 3, is not approval.
 6. Only then tick every file in the group and go back to step 1.
 
 ## Step 4 — Wrap-up
@@ -158,13 +139,13 @@ Repeat until every checkbox in `pr-review/files.md` is ticked:
 When every file is ticked:
 
 - Set `## Status` in `pr-review/issues.md` to `Complete`.
-- Summarise the PR: files reviewed (and skipped), issue counts by severity
+- Summarise the PR: files reviewed and skipped, issue counts by severity
   (tally the `**Severity:**` fields), and anything flagged but not addressed.
-- Offer to draft PR comments or a summary from the log. Do not post, commit, or
-  modify anything unless asked.
+- Offer to draft PR comments or a summary from the log. Do not post, commit,
+  or modify anything unless asked.
 
 ## Rules
 
 - Read-only with respect to the codebase: the only files you write are
-  `pr-review/files.md` and `pr-review/issues.md`.
+  `pr-review/files.md` and `pr-review/issues.md`. Never fix code.
 - Review renamed files under the new name; note the old name.

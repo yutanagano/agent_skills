@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# diff-filelist.sh — write a markdown checklist of files changed between two branches.
+# diff-filelist.sh — write a flat markdown checklist of files changed between two branches.
 #
 # Usage: diff-filelist.sh <base-ref> <head-ref> <output-file>
 #   base-ref  target branch of the PR (the PR merges head into base)
@@ -26,34 +26,25 @@ for ref in "$BASE" "$HEAD"; do
   fi
 done
 
-added=()
-modified=()
-deleted=()
-renamed=()
+entries=()
+added=0
+modified=0
+deleted=0
+renamed=0
 
 while IFS=$'\t' read -r status p1 p2; do
   case $status in
-    A) added+=("$p1") ;;
-    M) modified+=("$p1") ;;
-    T) modified+=("$p1 (type change)") ;;
-    D) deleted+=("$p1") ;;
-    R*) renamed+=("$p2 (renamed from $p1)") ;;
-    C*) renamed+=("$p2 (copied from $p1)") ;;
-    *) modified+=("$p1 (git status: ${status%??})") ;;
+    A) entries+=("$p1"); added=$((added + 1)) ;;
+    M) entries+=("$p1"); modified=$((modified + 1)) ;;
+    T) entries+=("$p1 (type change)"); modified=$((modified + 1)) ;;
+    D) entries+=("$p1"); deleted=$((deleted + 1)) ;;
+    R*) entries+=("$p2 (renamed from $p1)"); renamed=$((renamed + 1)) ;;
+    C*) entries+=("$p2 (copied from $p1)"); renamed=$((renamed + 1)) ;;
+    *) entries+=("$p1 (git status: ${status%??})"); modified=$((modified + 1)) ;;
   esac
 done < <(git diff -M --name-status "$BASE"..."$HEAD")
 
-render_group() {
-  local title=$1
-  shift
-  local n=$#
-  [ "$n" -eq 0 ] && return 0
-  local items
-  items=$(printf '%s\n' "$@" | LC_ALL=C sort | sed 's/^/- \[ \] /')
-  printf '### %s (%d)\n\n%s\n\n' "$title" "$n" "$items"
-}
-
-total=$(( ${#added[@]} + ${#modified[@]} + ${#deleted[@]} + ${#renamed[@]} ))
+total=${#entries[@]}
 mkdir -p "$(dirname "$OUT")"
 
 {
@@ -63,13 +54,10 @@ mkdir -p "$(dirname "$OUT")"
     printf 'No differences found between the two branches.\n'
   else
     printf 'Total: %d files (%d added, %d modified, %d deleted, %d renamed/copied)\n\n' \
-      "$total" "${#added[@]}" "${#modified[@]}" "${#deleted[@]}" "${#renamed[@]}"
+      "$total" "$added" "$modified" "$deleted" "$renamed"
     printf '## Files to review\n\n'
-    render_group "Added" ${added[@]+"${added[@]}"}
-    render_group "Modified" ${modified[@]+"${modified[@]}"}
-    render_group "Deleted" ${deleted[@]+"${deleted[@]}"}
-    render_group "Renamed / copied" ${renamed[@]+"${renamed[@]}"}
+    printf '%s\n' "${entries[@]}" | LC_ALL=C sort | sed 's/^/- [ ] /'
   fi
 } > "$OUT"
 
-echo "Wrote $total file(s) to $OUT: ${#added[@]} added, ${#modified[@]} modified, ${#deleted[@]} deleted, ${#renamed[@]} renamed/copied"
+echo "Wrote $total file(s) to $OUT: $added added, $modified modified, $deleted deleted, $renamed renamed/copied"

@@ -9,7 +9,7 @@ disable-model-invocation: true
 Scaffold the per-repo configuration that the other skills assume:
 
 - **Issue tracker**: local markdown files under `.scratch/`
-- **Domain docs**: `GLOSSARY.md` and `docs/adr/` at the repo root
+- **Domain docs**: a convention file stating where the glossary and ADRs live
 
 ## Process
 

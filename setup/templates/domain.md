@@ -10,7 +10,7 @@ the codebase.
 
 If any of these files don't exist, **proceed silently**. Don't flag their
 absence; don't suggest creating them upfront. The `domain-modeling` skill
-(reached via the `grill` skill) creates them lazily, when terms or decisions
+(reached via the `grill-me` skill) creates them lazily, when terms or decisions
 actually get resolved.
 
 ## File structure

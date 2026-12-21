@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Configure this repo for the skills suite: issue tracker conventions and domain doc layout. Run once per repo before using the other skills.
+description: Configure repo conventions for the skills suite - issue tracker, glossary, and ADR layout. Run once per repo before using the other skills.
 disable-model-invocation: true
 ---
 

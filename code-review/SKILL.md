@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match the originating ticket/spec?). Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review changes since a fixed point (commit, branch, tag, or merge-base) against repo standards and the originating spec. Use when the user wants to review a branch, PR, or work-in-progress changes, or says \"review since X\"."
 ---
 
 # Code Review

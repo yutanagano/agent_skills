@@ -1,6 +1,6 @@
 ---
 name: to-tickets
-description: "Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the project issue tracker."
+description: "Break a plan, spec, or conversation into tracer-bullet tickets with blocking dependencies, published to the issue tracker."
 disable-model-invocation: true
 ---
 

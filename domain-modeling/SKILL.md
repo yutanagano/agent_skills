@@ -66,15 +66,15 @@ When the user states how something works, check whether the code agrees. If you
 find a contradiction, surface it: "Your code cancels entire Orders, but you just
 said partial cancellation is possible. Which is right?"
 
-### Update GLOSSARY.md inline
+### Update the glossary inline
 
 When a term is resolved, update the glossary at the resolved location right
 there. Don't batch these up: capture them as they happen. Use the format the
 convention records, falling back to [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md).
 
-`GLOSSARY.md` should be totally devoid of implementation details. Do not treat
-`GLOSSARY.md` as a spec, a scratch pad, or a repository for implementation
-decisions. It is a glossary and nothing else.
+The glossary should be totally devoid of implementation details. Do not treat it
+as a spec, a scratch pad, or a repository for implementation decisions. It is a
+glossary and nothing else.
 
 ### Offer ADRs sparingly
 

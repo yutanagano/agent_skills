@@ -80,6 +80,8 @@ In progress
 
 Each logged issue is a section:
 
+<!-- Template lines are shown verbatim and cannot be wrapped -->
+<!-- rumdl-disable MD013 -->
 ```markdown
 ### <short title>
 
@@ -87,6 +89,7 @@ Each logged issue is a section:
 - **Files:** <sublist — one entry per affected file: `path:line-or-hunk` — with a note on that side if needed>
 - **Description:** <the issue, prose; a sublist if it has distinct sub-points>
 ```
+<!-- rumdl-enable MD013 -->
 
 Severity grades:
 
@@ -114,6 +117,7 @@ Repeat until every checkbox in `pr-review/files.md` is ticked:
      affecting its group-mates. Offer `(candidate skip)` items in bulk if the
      user wants.
    - A group with all files ticked is complete — move on.
+
 2. For the group, run `git diff -M <base>...<head> -- <file>` per file and
    give **one subsection per file**:
    - **Context:** the file's role in the PR, building on its `files.md`
@@ -126,12 +130,16 @@ Repeat until every checkbox in `pr-review/files.md` is ticked:
    error-handling gaps, notable design concerns, including cross-file issues
    between the group's files — each with a severity and file path(s) plus a
    line or hunk reference.
+
 3. Ask which issues to log — the user decides, and may raise their own.
+
 4. Log exactly those issues under "Issues" in `pr-review/issues.md` per the
    step 2 schema; a cross-file issue lists all its files as sub-entries under
    **Files**.
+
 5. **Hard gate:** wait until the user _explicitly_ approves this group's
    review. Silence, or an "ok" answering step 3, is not approval.
+
 6. Only then tick every file in the group and go back to step 1.
 
 ## Step 4 — Wrap-up

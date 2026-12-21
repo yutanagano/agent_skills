@@ -55,6 +55,7 @@ respect-gitignore = true
 
 [MD013]
 reflow = true
+reflow-mode = "normalize"
 
 # [MD003]
 # style = "atx"  # Heading style (atx, atx_closed, setext)

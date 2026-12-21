@@ -1,35 +1,25 @@
 # Domain docs
 
-How the skills should consume this repo's domain documentation when exploring
-the codebase.
+How the skills should consume and record this repo's domain documentation.
 
-## Before exploring, read these
+## Domain docs
 
-- **`GLOSSARY.md`** at the repo root
-- **`docs/adr/`**: read ADRs that touch the area you're about to work in
+- Glossary: `GLOSSARY.md` at the repo root
+- ADRs: `docs/adr/`
 
-If any of these files don't exist, **proceed silently**. Don't flag their
-absence; don't suggest creating them upfront. The `domain-modeling` skill
+Read the glossary and ADRs touching an area before working in it. Write resolved
+terms and decisions to these locations.
+
+If the glossary or an ADR doesn't exist yet, **proceed silently**. Don't flag
+their absence; don't suggest creating them upfront. The `domain-modeling` skill
 (reached via the `grill-me` skill) creates them lazily, when terms or decisions
 actually get resolved.
-
-## File structure
-
-```text
-/
-├── GLOSSARY.md
-├── docs/
-│   └── adr/
-│       ├── 0001-event-sourced-orders.md
-│       └── 0002-postgres-for-write-model.md
-└── src/
-```
 
 ## Use the glossary's vocabulary
 
 When your output names a domain concept (in a ticket title, a refactor proposal,
-a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't
-drift to synonyms the glossary explicitly avoids.
+a hypothesis, a test name), use the term as defined in the glossary. Don't drift
+to synonyms the glossary explicitly avoids.
 
 If the concept you need isn't in the glossary yet, that's a signal: either
 you're inventing language the project doesn't use (reconsider), or there's a

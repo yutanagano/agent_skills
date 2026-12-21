@@ -15,5 +15,5 @@ domain language as decisions crystallise.
    and work its frontier in rounds of numbered questions.
 
 2. Alongside it, load and follow the `domain-modeling` skill: challenge fuzzy
-   terms against `GLOSSARY.md`, resolve them into canonical vocabulary inline,
-   and offer ADRs when one is warranted.
+   terms against the glossary at the location that skill resolves, resolve them
+   into canonical vocabulary inline, and offer ADRs when one is warranted.

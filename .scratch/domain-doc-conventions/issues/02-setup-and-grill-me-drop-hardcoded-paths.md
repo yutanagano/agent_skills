@@ -13,14 +13,28 @@ instead of naming a path.
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready
+**Status:** done
 
-- [ ] Running setup in a fresh scratch repo produces a convention file with one
+- [x] Running setup in a fresh scratch repo produces a convention file with one
       "Domain docs" section stating glossary and ADR locations once
-- [ ] The agent-skills block names no glossary/ADR paths and points at the
+- [x] The agent-skills block names no glossary/ADR paths and points at the
       convention files
-- [ ] Setup's explore step surfaces existing artifacts that conflict with the
+- [x] Setup's explore step surfaces existing artifacts that conflict with the
       convention being recorded
-- [ ] grill-me's domain-modeling step contains no hardcoded glossary path and
+- [x] grill-me's domain-modeling step contains no hardcoded glossary path and
       defers resolution to domain-modeling
-- [ ] `rumdl` clean on the edited skills and templates
+- [x] `rumdl` clean on the edited skills and templates
+
+## Comments
+
+- Restructured `setup/templates/domain.md`: a single "Domain docs" section
+  states each location once, replacing the reader-only "before exploring"
+  framing; kept proceed-silently, vocabulary, and ADR-conflict behaviours.
+  Rewrote the agent-skills block in `setup/SKILL.md` to point at the two
+  convention files ("follow those files; don't assume defaults") with no
+  glossary/ADR paths. Extended setup's explore step to flag artifacts at
+  conflicting paths for reconciliation with the user (never move silently),
+  echoed in the present-findings step. Changed grill-me's domain-modeling step
+  to challenge terms "against the glossary at the location that skill resolves".
+  Verified via a fresh scratch-repo setup walkthrough (incl. a stale-layout
+  artifact) and text checks per the spec's Testing Decisions; `rumdl` clean.

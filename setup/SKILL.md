@@ -21,12 +21,14 @@ Read whatever exists:
   already have a `## Agent skills` section?
 - `docs/agents/`: does a prior run's output already exist?
 - `.scratch/`, `GLOSSARY.md`, `docs/adr/`: any existing conventions worth
-  keeping?
+  keeping? If existing glossary or ADR artifacts sit at paths that conflict with
+  the convention about to be recorded, flag them for reconciliation with the
+  user; never move or copy files silently.
 
 ### 2. Present findings and drafts
 
-Summarise what exploration found, flag any existing conventions worth keeping,
-then show the user drafts of:
+Summarise what exploration found, flag any existing conventions worth keeping
+and any stale-layout artifacts to reconcile, then show the user drafts of:
 
 - `docs/agents/issue-tracker.md`, starting from
   [templates/issue-tracker.md](templates/issue-tracker.md)
@@ -50,14 +52,9 @@ duplicating it or disturbing surrounding edits. The block:
 ```markdown
 ## Agent skills
 
-### Issue tracker
-
-Issues and specs are local markdown files under `.scratch/`. See
-`docs/agents/issue-tracker.md`.
-
-### Domain docs
-
-`GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Issue tracker and domain doc conventions are recorded in
+`docs/agents/issue-tracker.md` and `docs/agents/domain.md`. Follow those files;
+don't assume defaults.
 ```
 
 ### 3. Done
